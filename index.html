@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CRM смен — Тикетница</title>
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #0d0f12;
+    --panel: #161a1f;
+    --panel-2: #1b2027;
+    --border: #2a3038;
+    --text: #e6edf3;
+    --text-dim: #8b949e;
+    --accent: #ff3b30;
+    --shift-bg: #1e242c;
+    --shift-border: #ff3b30;
+    --day-hover: #232a33;
+    --modal-bg: #161a1f;
+    --modal-border: #3a424d;
+    --btn-bg: #232a33;
+    --btn-hover: #2f3844;
+    --primary: #3fb950;
+    --primary-hover: rgba(63,185,80,0.12);
+    --input-bg: #0d0f12;
+    --warn: #d29922;
+    --warn-bg: rgba(210,153,34,0.15);
+    --danger: #ff3b30;
+    --danger-bg: rgba(255,59,48,0.15);
+    --ok-bg: rgba(63,185,80,0.15);
+    --active-row: #1f2730;
+  }
+
+  [data-theme="light"] {
+    --bg: #f4f6f8;
+    --panel: #ffffff;
+    --panel-2: #f0f3f6;
+    --border: #d0d7de;
+    --text: #1f2328;
+    --text-dim: #656d76;
+    --accent: #d1242f;
+    --shift-bg: #fff1f0;
+    --shift-border: #d1242f;
+    --day-hover: #eef1f4;
+    --modal-bg: #ffffff;
+    --modal-border: #c4ccd4;
+    --btn-bg: #eef1f4;
+    --btn-hover: #e1e6eb;
+    --primary: #1a7f37;
+    --primary-hover: rgba(26,127,55,0.1);
+    --input-bg: #ffffff;
+    --warn: #9a6700;
+    --warn-bg: rgba(154,103,0,0.12);
+    --danger: #d1242f;
+    --danger-bg: rgba(209,36,47,0.1);
+    --ok-bg: rgba(26,127,55,0.1);
+    --active-row: #e8eef5;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 14px;
+    min-height: 100%;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  button, input, textarea, select { font-family: inherit; }
+
+  .login-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .login-card {
+    width: 100%;
+    max-width: 380px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+  }
+
+  .login-title { font-size: 20px; font-weight: 800; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .login-sub { color: var(--text-dim); font-size: 13px; margin-bottom: 18px; }
+
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; color: var(--text-dim); margin-bottom: 5px; }
+  .field input {
+    width: 100%;
+    background: var(--input-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 9px 10px;
+    font-size: 14px;
+    outline: none;
+  }
+  .field input:focus { border-color: var(--accent); }
+
+  .login-error { color: var(--danger); font-size: 13px; margin-bottom: 10px; min-height: 18px; }
+
+  .login-btn {
+    width: 100%;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-bottom: 14px;
+  }
+  .login-btn:hover { filter: brightness(1.08); }
+
+  .demo-hint { font-size: 12px; color: var(--text-dim); border-top: 1px solid var(--border); padding-top: 12px; line-height: 1.5; }
+  .demo-hint code { background: var(--panel-2); padding: 1px 5px; border-radius: 4px; color: var(--text); cursor: pointer; }
+  .demo-hint code:hover { border: 1px solid var(--primary); }
+
+  .app { display: none; padding: 14px; }
+  .app.active { display: block; }
+
+  .topbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .month-title { font-size: 21px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+
+  .nav-btn {
+    background: var(--btn-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 14px;
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+    min-width: 42px;
+    min-height: 40px;
+  }
+  .nav-btn:hover { background: var(--btn-hover); }
+
+  .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .pill {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 12px;
+    color: var(--text-dim);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .pill strong { color: var(--text); }
+
+  .btn {
+    background: var(--btn-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 12px;
+    cursor: pointer;
+    font-size: 13px;
+    min-height: 34px;
+  }
+  .btn:hover { background: var(--btn-hover); }
+  .btn.primary { border-color: var(--primary); color: var(--primary); }
+  .btn.primary:hover { background: var(--primary-hover); }
+  .btn.danger { border-color: var(--danger); color: var(--danger); }
+  .btn.danger:hover { background: var(--danger-bg); }
+
+  .io-link { color: var(--text-dim); text-decoration: underline; cursor: pointer; font-size: 13px; }
+  .io-link:hover { color: var(--text); }
+
+  .settings-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 14px;
+    padding: 9px 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .setting-item { display: flex; align-items: center; gap: 7px; }
+  .setting-label { color: var(--text-dim); font-size: 12px; }
+
+  .setting-input {
+    background: var(--input-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 5px 8px;
+    font-size: 13px;
+    width: 68px;
+    text-align: center;
+    outline: none;
+  }
+  .setting-input:focus { border-color: var(--accent); }
+  .setting-input.wide { width: 88px; }
+  .setting-input.date { width: 118px; }
+
+  .workspace { display: flex; gap: 14px; align-items: flex-start; }
+
+  .team-panel {
+    width: 300px;
+    flex: 0 0 300px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    display: none;
+  }
+  .team-panel.visible { display: block; }
+
+  .team-title {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-dim);
+    margin-bottom: 10px;
+  }
+
+  .team-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .team-card {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .team-card:hover { border-color: var(--text-dim); }
+  .team-card.selected { border-color: var(--primary); background: var(--active-row); }
+
+  .team-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
+  .team-name { font-weight: 700; font-size: 14px; }
+  .team-role { font-size: 11px; color: var(--text-dim); font-weight: 400; }
+
+  .dot-status { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .dot-status.on { background: var(--primary); }
+  .dot-status.br { background: var(--warn); }
+  .dot-status.away { background: var(--accent); }
+  .dot-status.off { background: var(--text-dim); }
+
+  .team-controls { display: flex; flex-direction: column; gap: 5px; }
+
+  .team-controls select {
+    width: 100%;
+    background: var(--input-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 4px 6px;
+    font-size: 12px;
+    outline: none;
+  }
+
+  .team-badges { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+
+  .badge {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+  }
+  .badge.ok { color: var(--primary); border-color: var(--primary); background: var(--ok-bg); }
+  .badge.warn { color: var(--warn); border-color: var(--warn); background: var(--warn-bg); }
+  .badge.danger { color: var(--danger); border-color: var(--danger); background: var(--danger-bg); }
+
+  .main-col { flex: 1; min-width: 0; }
+
+  .employee-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+    padding: 10px 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .employee-bar-name { font-weight: 700; font-size: 15px; }
+  .employee-bar-sub { color: var(--text-dim); font-size: 12px; }
+
+  .employee-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+  .employee-actions select {
+    background: var(--input-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 5px 7px;
+    font-size: 12px;
+    outline: none;
+  }
+
+  .grid-scroll { overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
+  .grid { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .cell {
+    flex: 1 0 58px;
+    max-width: 82px;
+    min-height: 90px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 6px 4px 4px;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.15s, border-color 0.15s;
+    position: relative;
+  }
+  .cell:hover { background: var(--day-hover); }
+  .cell.shift { background: var(--shift-bg); border-color: var(--shift-border); }
+  .cell.weekend .day-num { color: var(--text-dim); }
+
+  .day-num { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+  .cross { color: var(--accent); font-size: 24px; font-weight: 900; line-height: 1; margin: 2px 0; }
+  .shift-time { font-size: 10px; color: var(--accent); font-weight: 600; margin-top: auto; }
+
+  .note-dot {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--primary);
+  }
+
+  .comment-dot {
+    position: absolute;
+    top: 4px;
+    right: 14px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--warn);
+  }
+
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 20px;
+  }
+  [data-theme="light"] .overlay { background: rgba(0,0,0,0.35); }
+  .overlay.active { display: flex; }
+
+  .modal {
+    background: var(--modal-bg);
+    border: 1px solid var(--modal-border);
+    border-radius: 10px;
+    padding: 20px;
+    width: 100%;
+    max-width: 420px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .modal.note-modal {
+    max-width: 680px;
+    min-height: 540px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .modal-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; }
+  .modal-text { color: var(--text-dim); margin-bottom: 16px; font-size: 14px; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .toggle-label { font-size: 14px; }
+
+  .switch {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    background: var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+  .switch.on { background: var(--accent); }
+
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    background: #fff;
+    border-radius: 50%;
+    transition: transform 0.2s;
+  }
+  .switch.on::after { transform: translateX(20px); }
+
+  .note-section-label { font-size: 12px; color: var(--text-dim); margin-bottom: 5px; font-weight: 600; }
+
+  .note-textarea {
+    width: 100%;
+    min-height: 130px;
+    background: var(--input-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px;
+    font-size: 14px;
+    resize: vertical;
+    outline: none;
+    margin-bottom: 12px;
+    line-height: 1.45;
+  }
+  .note-textarea:focus { border-color: var(--accent); }
+
+  .note-modal .note-textarea.emp { min-height: 210px; }
+  .note-modal .note-textarea.sup { min-height: 110px; }
+
+  .note-meta { font-size: 11px; color: var(--text-dim); margin-top: -8px; margin-bottom: 12px; }
+
+  @media (max-width: 900px) {
+    .workspace { flex-direction: column; }
+    .team-panel { width: 100%; flex: none; }
+    .team-list { flex-direction: row; overflow-x: auto; }
+    .team-card { min-width: 210px; }
+  }
+
+  @media (max-width: 600px) {
+    .app { padding: 10px; }
+    .month-title { font-size: 18px; }
+    .cell { flex: 1 0 48px; min-height: 78px; }
+    .day-num { font-size: 14px; }
+    .cross { font-size: 20px; }
+    .modal.note-modal { max-width: 100%; min-height: 440px; padding: 14px; }
+    .note-modal .note-textarea.emp { min-height: 180px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="login-title">CRM смен</div>
+    <div class="login-sub">Контроль смен, трабл-тикетов и задач команды</div>
+    <div class="field">
+      <label>Логин</label>
+      <input id="loginUser" type="text" autocomplete="username" placeholder="super / emp1 / emp2 / emp3">
+    </div>
+    <div class="field">
+      <label>Пароль</label>
+      <input id="loginPass" type="password" autocomplete="current-password" placeholder="1234">
+    </div>
+    <div class="login-error" id="loginError"></div>
+    <button class="login-btn" id="loginBtn">Войти</button>
+    <div class="demo-hint">
+      Тестовые аккаунты:<br>
+      <code data-fill="super">super</code> / <code data-fill-pass="1">1234</code> — Иванов И.И. (старший)<br>
+      <code data-fill="emp1">emp1</code> / <code data-fill-pass="1">1234</code> — Петров А.<br>
+      <code data-fill="emp2">emp2</code> / <code data-fill-pass="1">1234</code> — Сидорова М.<br>
+      <code data-fill="emp3">emp3</code> / <code data-fill-pass="1">1234</code> — Козлов Д.
+    </div>
+  </div>
+</div>
+
+<div class="app" id="app">
+  <div class="topbar">
+    <button class="nav-btn" id="prevMonth">◀</button>
+    <div class="month-title" id="monthTitle">ДЕКАБРЬ</div>
+    <button class="nav-btn" id="nextMonth">▶</button>
+    <div class="topbar-right">
+      <span class="pill" id="userPill">—</span>
+      <button class="btn" id="themeBtn">Тема: тёмная</button>
+      <span class="io-link" id="exportBtn">Экспорт</span>
+      <span class="io-link" id="importBtn">Импорт</span>
+      <input type="file" id="importFile" accept=".json" style="display:none">
+      <button class="btn danger" id="logoutBtn">Выйти</button>
+    </div>
+  </div>
+
+  <div class="settings-row">
+    <div class="setting-item">
+      <span class="setting-label">График:</span>
+      <input class="setting-input" id="scheduleInput" value="1/3">
+    </div>
+    <div class="setting-item">
+      <span class="setting-label">Время:</span>
+      <input class="setting-input wide" id="timeInput" value="10-10">
+    </div>
+    <div class="setting-item">
+      <span class="setting-label">Старт:</span>
+      <input class="setting-input date" id="cycleStartInput" type="text" placeholder="YYYY-MM-DD">
+    </div>
+  </div>
+
+  <div class="workspace">
+    <aside class="team-panel" id="teamPanel">
+      <div class="team-title">Команда смены</div>
+      <div class="team-list" id="teamList"></div>
+    </aside>
+
+    <section class="main-col">
+      <div class="employee-bar" id="employeeBar">
+        <div>
+          <div class="employee-bar-name" id="empBarName">—</div>
+          <div class="employee-bar-sub" id="empBarSub">—</div>
+        </div>
+        <div class="employee-actions" id="empBarActions"></div>
+      </div>
+      <div class="grid-scroll">
+        <div class="grid" id="grid"></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="overlay" id="confirmOverlay">
+  <div class="modal">
+    <div class="modal-title" id="confirmTitle">Поставить смену?</div>
+    <div class="modal-text" id="confirmText"></div>
+    <div class="modal-actions">
+      <button class="btn" id="confirmCancel">Отмена</button>
+      <button class="btn primary" id="confirmOk">Поставить</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="noteOverlay">
+  <div class="modal note-modal">
+    <div class="modal-title" id="noteTitle"></div>
+    <div class="toggle-row">
+      <span class="toggle-label">Смена</span>
+      <div class="switch on" id="shiftToggle"></div>
+    </div>
+    <div class="note-section-label">Заметка сотрудника (задачи, ссылки на тикеты)</div>
+    <textarea class="note-textarea emp" id="empNoteTextarea" placeholder="https://... — задача, дозвон, статус..."></textarea>
+    <div class="note-meta" id="empNoteMeta"></div>
+    <div class="note-section-label">Комментарий старшего смены</div>
+    <textarea class="note-textarea sup" id="supNoteTextarea" placeholder="Проверено, замечания, контроль..."></textarea>
+    <div class="modal-actions">
+      <button class="btn" id="noteClose">Закрыть</button>
+      <button class="btn primary" id="noteSave">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  var STORAGE_KEY = 'crmShift_v1';
+  var SESSION_KEY = 'crmShift_session';
+
+  var memStore = {};
+  var storage = {
+    get: function(k) {
+      try { return localStorage.getItem(k); }
+      catch (e) { return memStore[k] || null; }
+    },
+    set: function(k, v) {
+      try { localStorage.setItem(k, v); }
+      catch (e) { memStore[k] = v; }
+    },
+    remove: function(k) {
+      try { localStorage.removeItem(k); }
+      catch (e) { delete memStore[k]; }
+    }
+  };
+
+  var USERS = [
+    { id: 'super', name: 'Иванов И.И.', role: 'supervisor', password: '1234' },
+    { id: 'emp1',  name: 'Петров А.',   role: 'employee',   password: '1234' },
+    { id: 'emp2',  name: 'Сидорова М.', role: 'employee',   password: '1234' },
+    { id: 'emp3',  name: 'Козлов Д.',   role: 'employee',   password: '1234' }
+  ];
+
+  var PRESENCE = ['На месте', 'Перерыв', 'Отошёл', 'Нет на месте'];
+  var SHIFT_STATUSES = ['Не отработана', 'В процессе', 'Отработана'];
+
+  var state = {
+    schedule: '1/3',
+    shiftTime: '10-10',
+    cycleStart: '2025-12-18',
+    theme: 'dark',
+    overrides: {},
+    notes: {},
+    comments: {},
+    presence: {},
+    shiftStatus: {},
+    currentUser: null,
+    viewingUserId: null,
+    viewYear: new Date().getFullYear(),
+    viewMonth: new Date().getMonth()
+  };
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function dateKey(y, m, d) { return y + '-' + pad(m + 1) + '-' + pad(d); }
+
+  function parseSchedule(str) {
+    var m = String(str).trim().match(/^(\d+)\s*\/\s*(\d+)$/);
+    if (!m) return null;
+    var work = parseInt(m[1], 10);
+    var rest = parseInt(m[2], 10);
+    if (work < 1 || rest < 1) return null;
+    return { work: work, rest: rest, cycle: work + rest };
+  }
+
+  function parseDateKey(key) {
+    var p = String(key).split('-');
+    if (p.length !== 3) return null;
+    return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+  }
+
+  function daysDiff(a, b) {
+    var utcA = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
+    var utcB = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
+    return Math.round((utcA - utcB) / 86400000);
+  }
+
+  function isShiftBySchedule(y, m, d) {
+    var sched = parseSchedule(state.schedule);
+    if (!sched || !state.cycleStart) return false;
+    var start = parseDateKey(state.cycleStart);
+    if (!start) return false;
+    var cur = new Date(y, m, d);
+    var diff = daysDiff(cur, start);
+    var mod = ((diff % sched.cycle) + sched.cycle) % sched.cycle;
+    return mod < sched.work;
+  }
+
+  function getOverride(userId, y, m, d) {
+    var key = dateKey(y, m, d);
+    var map = state.overrides[userId];
+    if (map && Object.prototype.hasOwnProperty.call(map, key)) return map[key];
+    return null;
+  }
+
+  function isShift(userId, y, m, d) {
+    var ov = getOverride(userId, y, m, d);
+    if (ov !== null) return ov;
+    return isShiftBySchedule(y, m, d);
+  }
+
+  function setOverride(userId, y, m, d, value) {
+    var key = dateKey(y, m, d);
+    var bySched = isShiftBySchedule(y, m, d);
+    if (!state.overrides[userId]) state.overrides[userId] = {};
+    if (value === bySched) {
+      delete state.overrides[userId][key];
+    } else {
+      state.overrides[userId][key] = value;
+    }
+    saveState();
+  }
+
+  function ensureUserMaps(userId) {
+    if (!state.overrides[userId]) state.overrides[userId] = {};
+    if (!state.notes[userId]) state.notes[userId] = {};
+    if (!state.comments[userId]) state.comments[userId] = {};
+    if (!state.presence[userId]) state.presence[userId] = 'На месте';
+    if (!state.shiftStatus[userId]) state.shiftStatus[userId] = 'В процессе';
+  }
+
+  function seedDemoData() {
+    USERS.forEach(function(u) { ensureUserMaps(u.id); });
+    state.presence.emp1 = 'На месте';
+    state.presence.emp2 = 'Перерыв';
+    state.presence.emp3 = 'Отошёл';
+    state.shiftStatus.emp1 = 'В процессе';
+    state.shiftStatus.emp2 = 'В процессе';
+    state.shiftStatus.emp3 = 'Не отработана';
+
+    var key = '2025-12-22';
+    state.notes.emp1[key] =
+      'https://wf.almatel.ru/index.php?event=trouble_view&task_id=5208610 — дозвон на завтра\n' +
+      'https://wf.almatel.ru/index.php?event=trouble_view&task_id=5207945 — ждём звонка\n' +
+      'https://wf.almatel.ru/index.php?event=trouble_view&task_id=5203960 — на завтра';
+    state.comments.emp1[key] = 'Принято, держи 5208610 на контроле.';
+    state.notes.emp2[key] = 'https://wf.almatel.ru/index.php?event=trouble_view&task_id=5197355 — на завтра\nhttps://wf.almatel.ru/index.php?event=trouble_view&task_id=5196877 — на завтра';
+    state.comments.emp2[key] = 'Ок, проверено.';
+  }
+
+  function saveState() {
+    var data = {
+      schedule: state.schedule,
+      shiftTime: state.shiftTime,
+      cycleStart: state.cycleStart,
+      theme: state.theme,
+      overrides: state.overrides,
+      notes: state.notes,
+      comments: state.comments,
+      presence: state.presence,
+      shiftStatus: state.shiftStatus
+    };
+    storage.set(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  function loadState() {
+    try {
+      var raw = storage.get(STORAGE_KEY);
+      if (!raw) {
+        seedDemoData();
+        saveState();
+        return;
+      }
+      var data = JSON.parse(raw);
+      if (data.schedule) state.schedule = data.schedule;
+      if (data.shiftTime) state.shiftTime = data.shiftTime;
+      if (data.cycleStart) state.cycleStart = data.cycleStart;
+      if (data.theme) state.theme = data.theme;
+      if (data.overrides) state.overrides = data.overrides;
+      if (data.notes) state.notes = data.notes;
+      if (data.comments) state.comments = data.comments;
+      if (data.presence) state.presence = data.presence;
+      if (data.shiftStatus) state.shiftStatus = data.shiftStatus;
+      USERS.forEach(function(u) { ensureUserMaps(u.id); });
+    } catch (e) {
+      console.warn('Ошибка загрузки:', e);
+      seedDemoData();
+    }
+  }
+
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', state.theme);
+    var btn = document.getElementById('themeBtn');
+    if (btn) btn.textContent = state.theme === 'dark' ? 'Тема: тёмная' : 'Тема: светлая';
+  }
+
+  function currentUserObj() {
+    if (!state.currentUser) return null;
+    for (var i = 0; i < USERS.length; i++) {
+      if (USERS[i].id === state.currentUser) return USERS[i];
+    }
+    return null;
+  }
+
+  function userById(id) {
+    for (var i = 0; i < USERS.length; i++) {
+      if (USERS[i].id === id) return USERS[i];
+    }
+    return null;
+  }
+
+  var MONTHS = ['ЯНВАРЬ','ФЕВРАЛЬ','МАРТ','АПРЕЛЬ','МАЙ','ИЮНЬ',
+                'ИЮЛЬ','АВГУСТ','СЕНТЯБРЬ','ОКТЯБРЬ','НОЯБРЬ','ДЕКАБРЬ'];
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function(c) {
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  /* ===== РЕНДЕР КОМАНДЫ (старший) ===== */
+  function renderTeam() {
+    var teamPanel = document.getElementById('teamPanel');
+    var teamList = document.getElementById('teamList');
+    var me = currentUserObj();
+    if (!me || me.role !== 'supervisor') {
+      teamPanel.classList.remove('visible');
+      return;
+    }
+    teamPanel.classList.add('visible');
+    teamList.innerHTML = '';
+
+    USERS.forEach(function(u) {
+      ensureUserMaps(u.id);
+      var pres = state.presence[u.id] || 'Нет на месте';
+      var sh = state.shiftStatus[u.id] || 'Не отработана';
+
+      var card = document.createElement('div');
+      card.className = 'team-card' + (state.viewingUserId === u.id ? ' selected' : '');
+
+      var dotClass = 'off';
+      if (pres === 'На месте') dotClass = 'on';
+      else if (pres === 'Перерыв') dotClass = 'br';
+      else if (pres === 'Отошёл') dotClass = 'away';
+
+      var badges = '';
+      if (sh === 'Отработана') badges = '<span class="badge ok">Отработана</span>';
+      else if (sh === 'В процессе') badges = '<span class="badge warn">В процессе</span>';
+      else badges = '<span class="badge danger">Не отработана</span>';
+
+      card.innerHTML =
+        '<div class="team-card-top">' +
+          '<div><span class="team-name">' + escapeHtml(u.name) + '</span> ' +
+          (u.role === 'supervisor' ? '<span class="team-role">(старший)</span>' : '') +
+          '</div>' +
+          '<span class="dot-status ' + dotClass + '"></span>' +
+        '</div>' +
+        '<div class="team-controls">' +
+          '<select data-user="' + u.id + '" data-field="presence">' +
+            PRESENCE.map(function(p) {
+              return '<option value="' + p + '"' + (p === pres ? ' selected' : '') + '>' + p + '</option>';
+            }).join('') +
+          '</select>' +
+          '<select data-user="' + u.id + '" data-field="shift">' +
+            SHIFT_STATUSES.map(function(s) {
+              return '<option value="' + s + '"' + (s === sh ? ' selected' : '') + '>' + s + '</option>';
+            }).join('') +
+          '</select>' +
+        '</div>' +
+        '<div class="team-badges">' + badges + '</div>';
+
+      card.addEventListener('click', function(e) {
+        if (e.target.tagName === 'SELECT' || e.target.tagName === 'OPTION') return;
+        state.viewingUserId = u.id;
+        renderAll();
+      });
+
+      var selects = card.querySelectorAll('select');
+      for (var i = 0; i < selects.length; i++) {
+        selects[i].addEventListener('change', function(e) {
+          e.stopPropagation();
+          var uid = this.getAttribute('data-user');
+          var field = this.getAttribute('data-field');
+          if (field === 'presence') {
+            state.presence[uid] = this.value;
+          } else if (field === 'shift') {
+            state.shiftStatus[uid] = this.value;
+          }
+          saveState();
+          renderTeam();
+        });
+      }
+
+      teamList.appendChild(card);
+    });
+  }
+
+  /* ===== РЕНДЕР ПАНЕЛИ ВЫБРАННОГО СОТРУДНИКА ===== */
+  function renderEmployeeBar() {
+    var me = currentUserObj();
+    var targetId = state.viewingUserId || (me ? me.id : null);
+    var target = userById(targetId);
+    if (!target) return;
+
+    document.getElementById('empBarName').textContent = target.name +
+      (target.role === 'supervisor' ? ' (старший смены)' : '');
+
+    var pres = state.presence[target.id] || 'Нет на месте';
+    var sh = state.shiftStatus[target.id] || 'Не отработана';
+    document.getElementById('empBarSub').textContent =
+      'Присутствие: ' + pres + '  •  Смена: ' + sh;
+
+    var actions = document.getElementById('empBarActions');
+    actions.innerHTML = '';
+
+    if (me && me.id === target.id) {
+      // Свои кнопки присутствия и статуса смены
+      var presSel = document.createElement('select');
+      PRESENCE.forEach(function(p) {
+        var o = document.createElement('option');
+        o.value = p; o.textContent = p;
+        if (p === pres) o.selected = true;
+        presSel.appendChild(o);
+      });
+      presSel.addEventListener('change', function() {
+        state.presence[me.id] = presSel.value;
+        saveState();
+        renderAll();
+      });
+      actions.appendChild(presSel);
+
+      var shSel = document.createElement('select');
+      SHIFT_STATUSES.forEach(function(s) {
+        var o = document.createElement('option');
+        o.value = s; o.textContent = s;
+        if (s === sh) o.selected = true;
+        shSel.appendChild(o);
+      });
+      shSel.addEventListener('change', function() {
+        state.shiftStatus[me.id] = shSel.value;
+        saveState();
+        renderAll();
+      });
+      actions.appendChild(shSel);
+    } else {
+      var pill = document.createElement('span');
+      pill.className = 'pill';
+      pill.innerHTML = 'Просмотр: <strong>' + escapeHtml(target.name) + '</strong>';
+      actions.appendChild(pill);
+    }
+  }
+
+  /* ===== РЕНДЕР СЕТКИ КАЛЕНДАРЯ ===== */
+  function renderGrid() {
+    document.getElementById('monthTitle').textContent = MONTHS[state.viewMonth];
+
+    var targetId = state.viewingUserId || (state.currentUser ? state.currentUser : 'super');
+    var year = state.viewYear;
+    var month = state.viewMonth;
+    var daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    var gridEl = document.getElementById('grid');
+    gridEl.innerHTML = '';
+
+    for (var d = 1; d <= daysInMonth; d++) {
+      var cell = document.createElement('div');
+      cell.className = 'cell';
+
+      var dow = new Date(year, month, d).getDay();
+      if (dow === 0 || dow === 6) cell.classList.add('weekend');
+
+      var shift = isShift(targetId, year, month, d);
+      if (shift) cell.classList.add('shift');
+
+      var key = dateKey(year, month, d);
+      var noteText = (state.notes[targetId] && state.notes[targetId][key]) || '';
+      var commentText = (state.comments[targetId] && state.comments[targetId][key]) || '';
+
+      var html = '<div class="day-num">' + d + '</div>';
+      if (shift) {
+        html += '<div class="cross">✕</div>';
+        html += '<div class="shift-time">' + escapeHtml(state.shiftTime) + '</div>';
+      }
+      if (noteText) html += '<div class="note-dot" title="Есть заметка"></div>';
+      if (commentText) html += '<div class="comment-dot" title="Есть комментарий старшего"></div>';
+
+      cell.innerHTML = html;
+
+      (function(yy, mm, dd, uid) {
+        cell.addEventListener('click', function() {
+          onCellClick(uid, yy, mm, dd);
+        });
+      })(year, month, d, targetId);
+
+      gridEl.appendChild(cell);
+    }
+  }
+
+  function renderAll() {
+    var me = currentUserObj();
+    if (!me) return;
+
+    document.getElementById('userPill').innerHTML =
+      'Пользователь: <strong>' + escapeHtml(me.name) + '</strong>' +
+      (me.role === 'supervisor' ? ' (старший)' : '');
+
+    renderTeam();
+    renderEmployeeBar();
+    renderGrid();
+  }
+
+  /* ===== КЛИК ПО ДНЮ ===== */
+  var pendingCell = null;
+
+  function onCellClick(userId, y, m, d) {
+    var shift = isShift(userId, y, m, d);
+    if (shift) {
+      openNoteModal(userId, y, m, d);
+    } else {
+      pendingCell = { userId: userId, y: y, m: m, d: d };
+      document.getElementById('confirmTitle').textContent = 'Поставить смену?';
+      document.getElementById('confirmText').textContent =
+        'День ' + d + ' ' + MONTHS[m].toLowerCase() + ' — поставить смену?';
+      document.getElementById('confirmOk').textContent = 'Поставить';
+      document.getElementById('confirmOverlay').classList.add('active');
+    }
+  }
+
+  document.getElementById('confirmCancel').addEventListener('click', function() {
+    document.getElementById('confirmOverlay').classList.remove('active');
+    pendingCell = null;
+  });
+
+  document.getElementById('confirmOk').addEventListener('click', function() {
+    if (pendingCell) {
+      setOverride(pendingCell.userId, pendingCell.y, pendingCell.m, pendingCell.d, true);
+      renderAll();
+    }
+    document.getElementById('confirmOverlay').classList.remove('active');
+    pendingCell = null;
+  });
+
+  /* ===== МОДАЛКА ЗАМЕТОК ===== */
+  var noteCell = null;
+
+  function openNoteModal(userId, y, m, d) {
+    noteCell = { userId: userId, y: y, m: m, d: d };
+    var key = dateKey(y, m, d);
+    var u = userById(userId);
+    var me = currentUserObj();
+    var isSuper = me && me.role === 'supervisor';
+    var isOwn = me && me.id === userId;
+
+    document.getElementById('noteTitle').textContent =
+      (u ? u.name + ' — ' : '') + d + ' ' + MONTHS[m].toLowerCase() + ' — заметки';
+
+    var empArea = document.getElementById('empNoteTextarea');
+    var supArea = document.getElementById('supNoteTextarea');
+    var empMeta = document.getElementById('empNoteMeta');
+    var supLabel = supArea.previousElementSibling;
+
+    empArea.value = (state.notes[userId] && state.notes[userId][key]) || '';
+    supArea.value = (state.comments[userId] && state.comments[userId][key]) || '';
+
+    empMeta.textContent = isOwn ? 'Ваша заметка (видна старшему в реальном времени)' :
+      'Заметка сотрудника (просмотр/редактирование старшим)';
+
+    // Права на поля
+    empArea.readOnly = !(isSuper || isOwn);
+    supArea.readOnly = !isSuper;
+    if (supLabel) supLabel.textContent = isSuper ? 'Комментарий старшего смены' : 'Комментарий старшего смены (только чтение)';
+
+    var toggle = document.getElementById('shiftToggle');
+    toggle.classList.add('on');
+
+    document.getElementById('noteOverlay').classList.add('active');
+  }
+
+  document.getElementById('shiftToggle').addEventListener('click', function() {
+    var toggle = this;
+    toggle.classList.toggle('on');
+    if (!toggle.classList.contains('on') && noteCell) {
+      setOverride(noteCell.userId, noteCell.y, noteCell.m, noteCell.d, false);
+      saveNoteIfAny();
+      document.getElementById('noteOverlay').classList.remove('active');
+      noteCell = null;
+      renderAll();
+    }
+  });
+
+  function saveNoteIfAny() {
+    if (!noteCell) return;
+    var key = dateKey(noteCell.y, noteCell.m, noteCell.d);
+    var userId = noteCell.userId;
+
+    if (!state.notes[userId]) state.notes[userId] = {};
+    if (!state.comments[userId]) state.comments[userId] = {};
+
+    var empVal = document.getElementById('empNoteTextarea').value.trim();
+    var supVal = document.getElementById('supNoteTextarea').value.trim();
+
+    if (empVal) state.notes[userId][key] = empVal;
+    else delete state.notes[userId][key];
+
+    if (supVal) state.comments[userId][key] = supVal;
+    else delete state.comments[userId][key];
+
+    saveState();
+  }
+
+  document.getElementById('noteClose').addEventListener('click', function() {
+    saveNoteIfAny();
+    document.getElementById('noteOverlay').classList.remove('active');
+    noteCell = null;
+    renderAll();
+  });
+
+  document.getElementById('noteSave').addEventListener('click', function() {
+    saveNoteIfAny();
+    document.getElementById('noteOverlay').classList.remove('active');
+    noteCell = null;
+    renderAll();
+  });
+
+  document.getElementById('noteOverlay').addEventListener('click', function(e) {
+    if (e.target === this) {
+      saveNoteIfAny();
+      this.classList.remove('active');
+      noteCell = null;
+      renderAll();
+    }
+  });
+
+  document.getElementById('confirmOverlay').addEventListener('click', function(e) {
+    if (e.target === this) {
+      this.classList.remove('active');
+      pendingCell = null;
+    }
+  });
+
+  /* ===== НАВИГАЦИЯ И НАСТРОЙКИ ===== */
+  document.getElementById('prevMonth').addEventListener('click', function() {
+    state.viewMonth--;
+    if (state.viewMonth < 0) { state.viewMonth = 11; state.viewYear--; }
+    renderGrid();
+  });
+  document.getElementById('nextMonth').addEventListener('click', function() {
+    state.viewMonth++;
+    if (state.viewMonth > 11) { state.viewMonth = 0; state.viewYear++; }
+    renderGrid();
+  });
+
+  document.getElementById('themeBtn').addEventListener('click', function() {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    applyTheme();
+    saveState();
+  });
+
+  var scheduleInput = document.getElementById('scheduleInput');
+  var timeInput = document.getElementById('timeInput');
+  var cycleStartInput = document.getElementById('cycleStartInput');
+
+  scheduleInput.addEventListener('change', function() {
+    var v = scheduleInput.value.trim();
+    if (parseSchedule(v)) {
+      state.schedule = v;
+      saveState();
+      renderAll();
+    } else {
+      alert('Неверный формат. Используй X/Y, например 1/3');
+      scheduleInput.value = state.schedule;
+    }
+  });
+
+  timeInput.addEventListener('change', function() {
+    state.shiftTime = timeInput.value.trim() || '10-10';
+    saveState();
+    renderAll();
+  });
+
+  cycleStartInput.addEventListener('change', function() {
+    var v = cycleStartInput.value.trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(v)) {
+      state.cycleStart = v;
+      saveState();
+      renderAll();
+    } else {
+      alert('Неверный формат даты. Используй YYYY-MM-DD, например 2025-12-18');
+      cycleStartInput.value = state.cycleStart;
+    }
+  });
+
+  /* ===== ЭКСПОРТ / ИМПОРТ ===== */
+  document.getElementById('exportBtn').addEventListener('click', function() {
+    var data = {
+      schedule: state.schedule,
+      shiftTime: state.shiftTime,
+      cycleStart: state.cycleStart,
+      theme: state.theme,
+      overrides: state.overrides,
+      notes: state.notes,
+      comments: state.comments,
+      presence: state.presence,
+      shiftStatus: state.shiftStatus
+    };
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'crm-shift-' + new Date().toISOString().slice(0,10) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('importBtn').addEventListener('click', function() {
+    document.getElementById('importFile').click();
+  });
+
+  document.getElementById('importFile').addEventListener('change', function(e) {
+    var file = e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(ev) {
+      try {
+        var data = JSON.parse(ev.target.result);
+        if (data.schedule) state.schedule = data.schedule;
+        if (data.shiftTime) state.shiftTime = data.shiftTime;
+        if (data.cycleStart) state.cycleStart = data.cycleStart;
+        if (data.theme) state.theme = data.theme;
+        if (data.overrides) state.overrides = data.overrides;
+        if (data.notes) state.notes = data.notes;
+        if (data.comments) state.comments = data.comments;
+        if (data.presence) state.presence = data.presence;
+        if (data.shiftStatus) state.shiftStatus = data.shiftStatus;
+        USERS.forEach(function(u) { ensureUserMaps(u.id); });
+        saveState();
+        applyTheme();
+        scheduleInput.value = state.schedule;
+        timeInput.value = state.shiftTime;
+        cycleStartInput.value = state.cycleStart;
+        renderAll();
+        alert('Импорт выполнен');
+      } catch (err) {
+        alert('Ошибка импорта: неверный JSON');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  /* ===== АВТОРИЗАЦИЯ ===== */
+  function tryLogin() {
+    var u = document.getElementById('loginUser').value.trim();
+    var p = document.getElementById('loginPass').value.trim();
+    var errEl = document.getElementById('loginError');
+
+    if (!u || !p) {
+      errEl.textContent = 'Введите логин и пароль';
+      return;
+    }
+
+    var found = null;
+    for (var i = 0; i < USERS.length; i++) {
+      if (USERS[i].id.toLowerCase() === u.toLowerCase() && USERS[i].password === p) {
+        found = USERS[i];
+        break;
+      }
+    }
+
+    if (!found) {
+      errEl.textContent = 'Неверный логин или пароль';
+      return;
+    }
+
+    errEl.textContent = '';
+    state.currentUser = found.id;
+    state.viewingUserId = found.id;
+    storage.set(SESSION_KEY, found.id);
+
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('app').classList.add('active');
+
+    renderAll();
+  }
+
+  document.getElementById('loginBtn').addEventListener('click', tryLogin);
+  document.getElementById('loginPass').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') tryLogin();
+  });
+  document.getElementById('loginUser').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') tryLogin();
+  });
+
+  // Быстрый клик по подсказке
+  var hintCodes = document.querySelectorAll('.demo-hint code[data-fill]');
+  for (var i = 0; i < hintCodes.length; i++) {
+    hintCodes[i].addEventListener('click', function() {
+      var u = this.getAttribute('data-fill');
+      document.getElementById('loginUser').value = u;
+      document.getElementById('loginPass').value = '1234';
+    });
+  }
+
+  document.getElementById('logoutBtn').addEventListener('click', function() {
+    state.currentUser = null;
+    state.viewingUserId = null;
+    storage.remove(SESSION_KEY);
+    document.getElementById('app').classList.remove('active');
+    document.getElementById('loginScreen').style.display = 'flex';
+    document.getElementById('loginPass').value = '';
+  });
+
+  /* ===== СИНХРОНИЗАЦИЯ МЕЖДУ ВКЛАДКАМИ ===== */
+  window.addEventListener('storage', function(e) {
+    if (e.key === STORAGE_KEY) {
+      loadState();
+      applyTheme();
+      scheduleInput.value = state.schedule;
+      timeInput.value = state.shiftTime;
+      cycleStartInput.value = state.cycleStart;
+      if (state.currentUser) renderAll();
+    }
+  });
+
+  /* ===== ИНИЦИАЛИЗАЦИЯ ===== */
+  function init() {
+    loadState();
+    applyTheme();
+    scheduleInput.value = state.schedule;
+    timeInput.value = state.shiftTime;
+    cycleStartInput.value = state.cycleStart;
+
+    // Проверяем сохранённую сессию
+    var savedSession = storage.get(SESSION_KEY);
+    if (savedSession) {
+      var u = userById(savedSession);
+      if (u) {
+        state.currentUser = u.id;
+        state.viewingUserId = u.id;
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('app').classList.add('active');
+        renderAll();
+        return;
+      }
+    }
+
+    document.getElementById('loginScreen').style.display = 'flex';
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+
+})();
+</script>
+</body>
+</html>
